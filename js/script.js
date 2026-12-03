@@ -168,34 +168,6 @@ const headerHTML = `
                         <a href="invest.html" class="nav-link">Invest</a>
                     </li>
                 </ul>
-                <div class="mobile-drawer-invest-card">
-                    <div class="drawer-invest-header">
-                        <span class="drawer-invest-badge">
-                            <svg width="20" height="20" viewBox="0 0 30 30" fill="currentColor">
-                                <circle cx="18" cy="8" r="4.5" />
-                                <path d="M 8 14 A 3 3 0 0 0 6.88 14.22 L 2 16 L 2 24 L 6.22 22.17 C 6.72 21.95 7.28 21.94 7.79 22.15 L 16.85 25.85 A 1.5 1.5 0 0 0 17.5 26 A 1.5 1.5 0 0 0 18.24 25.8 L 27.23 20.81 A 1.5 1.5 0 0 0 28 19.5 A 1.5 1.5 0 0 0 26.5 18 L 19 21 L 17.5 21 A 1.5 1.5 0 0 0 19 19.5 A 1.5 1.5 0 0 0 17.96 18.07 L 9.27 14.28 A 3 3 0 0 0 8 14 z"/>
-                            </svg>
-                        </span>
-                        <div>
-                            <span class="drawer-invest-title">Invest in Our Work</span>
-                            <span class="drawer-invest-sub">Support Appalachia's small businesses &amp; clean energy</span>
-                        </div>
-                    </div>
-                    <div class="drawer-invest-actions">
-                        <a href="invest.html" class="drawer-invest-action-btn primary">
-                            <span>Invest Capital</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </a>
-                        <a href="invest.html#contact" class="drawer-invest-action-btn secondary">
-                            <span>Partner With Us</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </a>
-                        <a href="donate.html" class="drawer-invest-action-btn secondary">
-                            <span>Donate</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </a>
-                    </div>
-                </div>
             </nav>
                         <div class="header-actions">
                 <button type="button" class="header-search-icon-btn" id="siteSearchTrigger" aria-label="Search site routes (Ctrl+K)">
@@ -534,14 +506,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
-    // Drawer Invest Card Links
-    const drawerInvestLinks = document.querySelectorAll('.drawer-invest-action-btn');
-    drawerInvestLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            closeMobileMenu();
-        });
-    });
 
     // Initialize dropdowns & handle click-to-hide
     const dropdownItems = document.querySelectorAll('.site-header .has-dropdown');
