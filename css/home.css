@@ -49,7 +49,7 @@
 }
 
 .appalachia-bg-hero {
-    background: #ffe6d0 url('../images/appalachia-sunrise.webp') left bottom / cover no-repeat;
+    background: #fff url('../images/appalachia-sunrise.webp') left bottom / cover no-repeat;
 }
 
 @media (max-width: 768px) and (orientation: portrait) {
