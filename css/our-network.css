@@ -437,7 +437,7 @@
 }
 
 .detail-card-kicker--green {
-    color: #00966a;
+    color: #007553;
 }
 
 .detail-card-kicker--navy {
@@ -565,7 +565,7 @@
 
 .dues-tier-badge {
     font-size: 13px;
-    color: #64748b;
+    color: #526176;
     background: #f1f5f9;
     padding: 6px 14px;
     border-radius: 999px;
@@ -725,6 +725,10 @@
     flex-direction: column;
     gap: 14px;
     margin-bottom: 24px;
+}
+
+.btn-primary.btn-email-lead {
+    background-color: #0c7b46;
 }
 
 .btn-email-lead {

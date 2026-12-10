@@ -13,6 +13,49 @@ document.addEventListener('click', (event) => {
 
 const FOCUSABLE_SELECTOR = 'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])';
 
+const contactCaptchas = new WeakMap();
+const RECAPTCHA_NORMAL_WIDTH = 304;
+
+window.initContactCaptcha = function () {
+    const container = document.querySelector('.contact-captcha');
+    if (!container || contactCaptchas.has(container)) return;
+
+    const captcha = { widgets: new Map(), active: null };
+    contactCaptchas.set(container, captcha);
+
+    function fitCaptcha() {
+        const width = container.clientWidth;
+        if (!width) return;
+        const size = width >= RECAPTCHA_NORMAL_WIDTH ? 'normal' : 'compact';
+        if (!captcha.widgets.has(size)) {
+            const element = document.createElement('div');
+            container.appendChild(element);
+            const id = grecaptcha.render(element, { sitekey: container.dataset.sitekey, size });
+            captcha.widgets.set(size, { element, id });
+        }
+
+        const next = captcha.widgets.get(size);
+        if (next === captcha.active) return;
+        if (captcha.active) captcha.active.element.hidden = true;
+        next.element.hidden = false;
+        captcha.active = next;
+    }
+
+    fitCaptcha();
+    new ResizeObserver(fitCaptcha).observe(container);
+};
+
+function resetContactCaptcha(form) {
+    const captcha = contactCaptchas.get(form.querySelector('.contact-captcha'));
+    captcha?.widgets.forEach(({ id }) => {
+        try {
+            grecaptcha.reset(id);
+        } catch (error) {
+            console.warn('Unable to reset reCAPTCHA:', error);
+        }
+    });
+}
+
 function getFocusableElements(container) {
     if (!container) return [];
     return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter((el) => el.getClientRects().length > 0);
@@ -404,7 +447,7 @@ const headerHTML = `
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
                     </span>
-                    <input type="text" id="siteSearchInput" class="search-field-input" placeholder="Search pages, topics, or programs..." autocomplete="off" spellcheck="false" aria-label="Search anything on the site">
+                    <input type="text" id="siteSearchInput" class="search-field-input" placeholder="Search pages, topics, or programs..." autocomplete="off" spellcheck="false" aria-label="Search anything on the site" role="combobox" aria-autocomplete="list" aria-controls="searchResultsList" aria-expanded="false">
                     <button type="button" class="search-field-clear" id="searchBoxClear" aria-label="Clear search input" style="display: none;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -434,12 +477,13 @@ const headerHTML = `
 
             <div class="search-results-wrapper">
                 <div class="search-results-meta" id="searchResultsHeader">
-                    <span class="search-results-label" id="searchResultsCount">Suggested Pages &amp; Sections</span>
+                    <span class="search-results-label" id="searchResultsCount" role="status">Suggested Pages &amp; Sections</span>
                     <span class="search-results-tip">Press ↵ or click to open</span>
                 </div>
-                <div class="search-results-list" id="searchResultsList" role="listbox">
+                <div class="search-results-list" id="searchResultsList" role="listbox" aria-label="Site search results" hidden>
                     <!-- Populated dynamically -->
                 </div>
+                <div class="search-results-list" id="searchEmptyResults" hidden></div>
             </div>
 
             <div class="search-modal-footer">
@@ -466,6 +510,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const headerPlaceholder = document.getElementById('header-placeholder');
     if (headerPlaceholder) {
         headerPlaceholder.innerHTML = headerHTML;
+        const main = document.querySelector('main');
+        if (main) {
+            main.id ||= 'main-content';
+            main.tabIndex = -1;
+            const skipLink = document.createElement('a');
+            skipLink.className = 'skip-link';
+            const skipTarget = new URL(window.location.href);
+            skipTarget.hash = main.id;
+            skipLink.href = skipTarget.href;
+            skipLink.textContent = 'Skip to main content';
+            headerPlaceholder.before(skipLink);
+        }
     }
 
     initHolidayNoticeBanner();
@@ -834,9 +890,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (stateFilterBtns.length > 0) {
         stateFilterBtns.forEach(btn => {
+            btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
             btn.addEventListener('click', () => {
-                stateFilterBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
+                stateFilterBtns.forEach(button => {
+                    const selected = button === btn;
+                    button.classList.toggle('active', selected);
+                    button.setAttribute('aria-pressed', String(selected));
+                });
                 filterNetworkCards();
             });
         });
@@ -854,11 +914,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (tabPills.length > 0) {
         tabPills.forEach(pill => {
+            pill.setAttribute('aria-pressed', String(pill.classList.contains('active')));
             pill.addEventListener('click', () => {
                 const targetCategory = pill.getAttribute('data-tab');
 
-                tabPills.forEach(p => p.classList.remove('active'));
-                pill.classList.add('active');
+                tabPills.forEach(button => {
+                    const selected = button === pill;
+                    button.classList.toggle('active', selected);
+                    button.setAttribute('aria-pressed', String(selected));
+                });
 
                 insightSections.forEach(section => {
                     const secCat = section.getAttribute('data-category');
@@ -941,9 +1005,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (resetBtn) {
             resetBtn.addEventListener('click', () => {
                 form.reset();
-                if (typeof grecaptcha !== 'undefined') {
-                    try { grecaptcha.reset(); } catch (err) {}
-                }
+                resetContactCaptcha(form);
                 form.querySelectorAll('.acc-form-input, .acc-form-select, .acc-form-textarea').forEach(input => {
                     input.classList.remove('has-error');
                     input.removeAttribute('aria-invalid');
@@ -1363,6 +1425,7 @@ function initSiteSearch() {
     const closeBtn = document.getElementById('searchModalCloseBtn');
     const categoryBar = document.getElementById('searchCategoriesBar');
     const resultsList = document.getElementById('searchResultsList');
+    const emptyResults = document.getElementById('searchEmptyResults');
     const resultsCount = document.getElementById('searchResultsCount');
     const footerRouteInfo = document.getElementById('searchFooterRouteInfo');
 
@@ -1412,6 +1475,7 @@ function initSiteSearch() {
     let currentResults = [];
     let selectedIndex = -1;
     let lastFocusedElement = null;
+    let closeTimer;
 
     function escapeHtml(str) {
         if (!str) return '';
@@ -1438,7 +1502,10 @@ function initSiteSearch() {
     }
 
     function openSearchModal() {
-        lastFocusedElement = document.activeElement;
+        clearTimeout(closeTimer);
+        if (!modal.contains(document.activeElement)) {
+            lastFocusedElement = document.activeElement;
+        }
 
         // If mobile nav is open, close it
         const siteHeader = document.querySelector('.site-header');
@@ -1453,38 +1520,30 @@ function initSiteSearch() {
             document.body.style.overflow = '';
         }
 
+        modal.inert = false;
         modal.hidden = false;
         // Trigger reflow for transition
         void modal.offsetWidth;
         modal.classList.add('is-open');
         document.body.classList.add('search-modal-open');
 
-        // Focus search input
-        setTimeout(() => {
-            if (input) {
-                input.focus();
-                input.select();
-            }
-        }, 60);
-
         renderResults(input ? input.value : '');
+        input.focus({ preventScroll: true });
+        input.select();
     }
 
-    function closeSearchModal() {
+    function closeSearchModal(focusTarget = lastFocusedElement) {
         modal.classList.remove('is-open');
+        modal.inert = true;
         document.body.classList.remove('search-modal-open');
-        setTimeout(() => {
+        focusTarget?.focus({ preventScroll: true });
+        closeTimer = setTimeout(() => {
             modal.hidden = true;
-            if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
-                lastFocusedElement.focus();
-            }
         }, 220);
     }
 
     function navigateToRoute(targetRoute) {
         if (!targetRoute) return;
-        closeSearchModal();
-
         // Check if route has an anchor and points to the current page
         const currentFile = window.location.pathname.split('/').pop() || 'index.html';
         const [routeFile, routeHash] = targetRoute.split('#');
@@ -1494,22 +1553,34 @@ function initSiteSearch() {
         if (isCurrentPage && routeHash) {
             const targetEl = document.getElementById(routeHash);
             if (targetEl) {
+                if (targetEl.tabIndex < 0 && !targetEl.hasAttribute('tabindex')) {
+                    targetEl.tabIndex = -1;
+                }
+                closeSearchModal(targetEl);
                 targetEl.scrollIntoView({ behavior: 'smooth' });
                 history.pushState(null, '', '#' + routeHash);
                 return;
             }
         }
 
+        closeSearchModal();
         window.location.href = targetRoute;
     }
 
     function updateSelection() {
         if (!resultsList) return;
         const items = resultsList.querySelectorAll('.search-result-row');
+        const activeOption = items[selectedIndex];
+        if (activeOption) {
+            input.setAttribute('aria-activedescendant', activeOption.id);
+        } else {
+            input.removeAttribute('aria-activedescendant');
+        }
         items.forEach((item, idx) => {
+            item.setAttribute('aria-selected', String(idx === selectedIndex));
             if (idx === selectedIndex) {
                 item.classList.add('is-selected');
-                item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                item.scrollIntoView({ block: 'nearest' });
                 if (footerRouteInfo && currentResults[idx]) {
                     footerRouteInfo.innerHTML = `
                         <span class="footer-preview-icon">
@@ -1625,8 +1696,13 @@ function initSiteSearch() {
         }
 
         // Render card items
-        if (currentResults.length === 0) {
-            resultsList.innerHTML = `
+        const hasResults = currentResults.length > 0;
+        resultsList.hidden = !hasResults;
+        emptyResults.hidden = hasResults;
+        input.setAttribute('aria-expanded', String(hasResults));
+        if (!hasResults) {
+            resultsList.replaceChildren();
+            emptyResults.innerHTML = `
                 <div class="search-empty-state">
                     <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -1648,7 +1724,7 @@ function initSiteSearch() {
             `;
 
             // Hook up suggestion pills
-            const suggestionPills = resultsList.querySelectorAll('.search-suggestion-pill');
+            const suggestionPills = emptyResults.querySelectorAll('.search-suggestion-pill');
             suggestionPills.forEach(pill => {
                 pill.addEventListener('click', () => {
                     const term = pill.getAttribute('data-suggest');
@@ -1661,6 +1737,7 @@ function initSiteSearch() {
                 });
             });
         } else {
+            emptyResults.replaceChildren();
             resultsList.innerHTML = currentResults.map((item, idx) => {
                 const highlightedTitle = highlightMatch(item.title, rawTokens);
                 const highlightedDesc = highlightMatch(item.desc, rawTokens);
@@ -1669,8 +1746,8 @@ function initSiteSearch() {
                 const linkTarget = item.route.endsWith('.pdf') ? ' target="_blank" rel="noopener noreferrer"' : '';
 
                 return `
-                    <a href="${escapeHtml(item.route)}"${linkTarget} class="search-result-row${isSelected}" data-index="${idx}" data-route="${escapeHtml(item.route)}" role="option">
-                        <div class="result-leading-icon ${iconInfo.class}">
+                    <a href="${escapeHtml(item.route)}"${linkTarget} class="search-result-row${isSelected}" id="search-option-${idx}" data-index="${idx}" data-route="${escapeHtml(item.route)}" role="option" tabindex="-1">
+                        <div class="result-leading-icon ${iconInfo.class}" aria-hidden="true">
                             ${iconInfo.svg}
                         </div>
                         <div class="result-body">
@@ -1680,7 +1757,7 @@ function initSiteSearch() {
                             </div>
                             <p class="result-snippet">${highlightedDesc}</p>
                         </div>
-                        <div class="result-trailing">
+                        <div class="result-trailing" aria-hidden="true">
                             <span class="result-open-pill">
                                 <span>Open</span>
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1688,6 +1765,7 @@ function initSiteSearch() {
                                 </svg>
                             </span>
                         </div>
+                        ${linkTarget ? '<span class="visually-hidden"> (opens in a new tab)</span>' : ''}
                     </a>
                 `;
             }).join('');
@@ -1731,11 +1809,11 @@ function initSiteSearch() {
     }
 
     if (closeBtn) {
-        closeBtn.addEventListener('click', closeSearchModal);
+        closeBtn.addEventListener('click', () => closeSearchModal());
     }
 
     if (backdrop) {
-        backdrop.addEventListener('click', closeSearchModal);
+        backdrop.addEventListener('click', () => closeSearchModal());
     }
 
     if (clearBtn && input) {
@@ -1761,9 +1839,13 @@ function initSiteSearch() {
     if (categoryBar) {
         const catPills = categoryBar.querySelectorAll('.search-tab-pill');
         catPills.forEach(pill => {
+            pill.setAttribute('aria-pressed', String(pill.classList.contains('active')));
             pill.addEventListener('click', () => {
-                catPills.forEach(p => p.classList.remove('active'));
-                pill.classList.add('active');
+                catPills.forEach(button => {
+                    const selected = button === pill;
+                    button.classList.toggle('active', selected);
+                    button.setAttribute('aria-pressed', String(selected));
+                });
                 activeCategory = pill.getAttribute('data-cat') || 'all';
                 renderResults(input ? input.value : '');
             });
@@ -1783,34 +1865,22 @@ function initSiteSearch() {
             return;
         }
 
-        // Open with '/' if not already typing in another input
-        if (e.key === '/' && !modal.classList.contains('is-open')) {
-            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-            if (activeTag !== 'input' && activeTag !== 'textarea' && activeTag !== 'select' && !document.activeElement.isContentEditable) {
-                e.preventDefault();
-                openSearchModal();
-                return;
-            }
-        }
-
         // Handle keys when search modal is open
         if (modal.classList.contains('is-open')) {
             trapFocus(e, modal);
             if (e.key === 'Escape') {
                 e.preventDefault();
                 closeSearchModal();
+            } else if (e.target !== input || e.isComposing || !currentResults.length) {
+                return;
             } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                if (currentResults.length > 0) {
-                    selectedIndex = (selectedIndex + 1) % currentResults.length;
-                    updateSelection();
-                }
+                selectedIndex = (selectedIndex + 1) % currentResults.length;
+                updateSelection();
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                if (currentResults.length > 0) {
-                    selectedIndex = (selectedIndex - 1 + currentResults.length) % currentResults.length;
-                    updateSelection();
-                }
+                selectedIndex = (selectedIndex - 1 + currentResults.length) % currentResults.length;
+                updateSelection();
             } else if (e.key === 'Enter') {
                 e.preventDefault();
                 const selectedRow = resultsList.querySelector('.search-result-row.is-selected');
@@ -2143,9 +2213,10 @@ async function submitContactForm(formElement) {
 
     // Obtain real reCAPTCHA token
     let captchaToken = "";
-    if (typeof grecaptcha !== 'undefined') {
+    const captchaId = contactCaptchas.get(form.querySelector('.contact-captcha'))?.active?.id;
+    if (captchaId != null) {
         try {
-            captchaToken = grecaptcha.getResponse();
+            captchaToken = grecaptcha.getResponse(captchaId);
         } catch (e) {
             console.warn("grecaptcha.getResponse error:", e);
         }
@@ -2229,9 +2300,7 @@ async function submitContactForm(formElement) {
         }
 
     } finally {
-        if (typeof grecaptcha !== 'undefined') {
-            try { grecaptcha.reset(); } catch (e) {}
-        }
+        resetContactCaptcha(form);
         if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.textContent = 'SUBMIT';

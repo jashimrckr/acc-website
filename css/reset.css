@@ -75,6 +75,23 @@ select {
     }
 }
 
+.skip-link {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 10001;
+    padding: 0.75rem 1rem;
+    background: #fff;
+    color: #102344;
+    transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-link:focus {
+    transform: none;
+    outline: 3px solid #102344;
+    outline-offset: 2px;
+}
+
 .hide {
     display: none !important;
 }

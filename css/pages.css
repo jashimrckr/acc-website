@@ -124,7 +124,7 @@
     gap: 10px;
     padding: 13px 28px;
     background: var(--color-gold-dark);
-    color: #fff;
+    color: #021228;
     font-weight: 700;
     font-size: 15px;
     border-radius: 999px;
@@ -228,11 +228,14 @@
     display: block;
 }
 
-.stat-number.gold,
-.stat-value.gold,
 .gold,
 .text-gold {
     color: #d49a1d !important;
+}
+
+.stat-number.gold,
+.stat-value.gold {
+    color: #8a5b00 !important;
 }
 
 .gold-bg {
@@ -996,7 +999,7 @@ body.modal-open {
     left: 12px;
     font-size: 12px;
     font-weight: 700;
-    color: #94a3b8;
+    color: #526176;
 }
 
 .flow-step-card h4 {
@@ -1603,7 +1606,7 @@ img.member-logo {
 /* Stories / Editorial Cards */
 .stories-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
     gap: 32px;
 }
 
@@ -1703,7 +1706,7 @@ img.member-logo {
 /* News Cards */
 .news-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
     gap: 28px;
 }
 
@@ -1744,7 +1747,7 @@ img.member-logo {
 
 .news-date {
     font-size: 13px;
-    color: #94a3b8;
+    color: #526176;
     font-weight: 500;
 }
 
@@ -1767,7 +1770,7 @@ img.member-logo {
 /* Events Cards */
 .events-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
     gap: 28px;
 }
 
@@ -2301,7 +2304,7 @@ body.header-hidden .intractive-submenu {
     padding: 6px 14px;
     border-radius: 999px;
     background: rgba(33, 118, 255, 0.1);
-    color: #2176ff;
+    color: #1457be;
     font-size: 13px;
     font-weight: 700;
     text-transform: uppercase;
@@ -2357,7 +2360,7 @@ body.header-hidden .intractive-submenu {
 }
 
 .complaint-details a {
-    color: #2176ff;
+    color: #1457be;
     font-weight: 600;
     text-decoration: none;
     transition: color 0.2s;
@@ -3069,7 +3072,7 @@ body.header-hidden .media-subnav-bar {
 
 .publications-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
     gap: 28px;
 }
 
@@ -3176,7 +3179,7 @@ body.header-hidden .media-subnav-bar {
 /* Newsletters Grid & Cards */
 .newsletters-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 24px;
 }
 
@@ -3251,7 +3254,7 @@ body.header-hidden .media-subnav-bar {
 /* Podcasts Grid & Cards */
 .podcasts-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 28px;
 }
 
@@ -3361,7 +3364,7 @@ body.header-hidden .media-subnav-bar {
 
 .videos-series-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 28px;
 }
 

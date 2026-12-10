@@ -37,8 +37,8 @@
 
     <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style.css">
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <script src="js/script.js" defer></script>
+    <script src="https://www.google.com/recaptcha/api.js?onload=initContactCaptcha&amp;render=explicit" defer></script>
     <!-- Microsoft Clarity -->
     <script type="text/javascript">
         (function (c, l, a, r, i, t, y) {
@@ -246,8 +246,7 @@
                                     <p id="captcha-label" class="form-label">
                                         CAPTCHA<span class="required-star">*</span>
                                     </p>
-                                    <div class="g-recaptcha" data-sitekey="6LfwEWUrAAAAABEwoPI5JYN0hBnaS8Bk3I3CNLzh">
-                                    </div>
+                                    <div class="contact-captcha" data-sitekey="6LfwEWUrAAAAABEwoPI5JYN0hBnaS8Bk3I3CNLzh"></div>
                                     <span id="captcha-error" class="field-error-msg captcha-error">Please complete the CAPTCHA.</span>
                                 </div>
 

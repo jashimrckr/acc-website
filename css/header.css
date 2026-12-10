@@ -1671,14 +1671,16 @@ body.search-modal-open {
     padding: 9vh 16px 20px;
     box-sizing: border-box;
     opacity: 0;
-    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.2s ease, visibility 0.2s ease;
+    transition: opacity 0.2s ease;
+}
+
+.site-search-modal[hidden] {
+    display: none;
 }
 
 .site-search-modal.is-open {
     opacity: 1;
-    visibility: visible;
     pointer-events: auto;
 }
 
@@ -1752,7 +1754,7 @@ body.search-modal-open {
 }
 
 .search-field-input::placeholder {
-    color: #999;
+    color: #595959;
     font-weight: 400;
     font-size: 15px;
 }
@@ -1761,7 +1763,7 @@ body.search-modal-open {
     background: none;
     border: none;
     cursor: pointer;
-    color: #94a3b8;
+    color: #526176;
     padding: 6px;
     border-radius: 50%;
     display: flex;
@@ -1865,7 +1867,7 @@ body.search-modal-open {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #999;
+    color: #595959;
     background-color: #ffffff;
     flex-shrink: 0;
 }
@@ -1874,7 +1876,7 @@ body.search-modal-open {
     font-weight: 500;
     text-transform: none;
     letter-spacing: normal;
-    color: #999;
+    color: #595959;
     font-size: 11px;
 }
 
@@ -1887,6 +1889,15 @@ body.search-modal-open {
     gap: 10px;
     max-height: 390px;
     box-sizing: border-box;
+}
+
+.search-results-list[hidden] {
+    display: none;
+}
+
+.search-modal-dialog :is(button, input):focus-visible {
+    outline: 1px solid #13428a;
+    outline-offset: 2px;
 }
 
 .search-results-list::-webkit-scrollbar {
@@ -1926,8 +1937,10 @@ body.search-modal-open {
 .search-result-row:hover,
 .search-result-row.is-selected {
     background-color: #fff;
+}
 
-
+.search-result-row.is-selected {
+    border-color: #13428a;
 }
 
 .result-leading-icon {
@@ -2035,7 +2048,7 @@ body.search-modal-open {
 
 .result-snippet {
     font-size: 12.5px;
-    color: #999;
+    color: #595959;
     margin: 0;
     line-height: 1.35;
     white-space: nowrap;
@@ -2116,7 +2129,7 @@ body.search-modal-open {
 
 .empty-state-desc {
     font-size: 13.5px;
-    color: #64748b;
+    color: #526176;
     max-width: 400px;
     margin: 0 0 16px;
     line-height: 1.4;
@@ -2166,7 +2179,7 @@ body.search-modal-open {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #666;
+    color: #525252;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
