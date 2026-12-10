@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    Contact Section & Page Styling - Appalachian Community Capital
    Matches ACC Brand Guidelines and Form Reference Specification
    ========================================================================== */
@@ -616,7 +616,7 @@ a.channel-value:hover {
 .contact-page-layout {
     background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
     border-top: 1px solid #e2e8f0;
-    padding: 164px 0 96px;
+    padding: calc(164px + var(--holiday-banner-height, 0px)) 0 96px;
 }
 
 .contact-page-layout .inner {
@@ -640,7 +640,7 @@ a.channel-value:hover {
 
 @media (max-width: 768px) {
     .contact-page-layout {
-        padding: 40px 0 70px;
+        padding: calc(40px + var(--holiday-banner-height, 0px)) 0 70px;
     }
 
     .contact-page-layout .inner {
@@ -1098,7 +1098,7 @@ a.channel-value:hover {
 
 @media (max-width: 1024px) {
     .contact-page-layout {
-        padding: 100px 0 0;
+        padding: calc(100px + var(--holiday-banner-height, 0px)) 0 0;
 
     }
 

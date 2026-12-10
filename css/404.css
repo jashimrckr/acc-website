@@ -5,7 +5,7 @@
 /* Hero Section */
 .page-hero.hero-404 {
     min-height: 82vh;
-    padding: 130px 0 90px;
+    padding: calc(130px + var(--holiday-banner-height, 0px)) 0 90px;
     display: flex;
     align-items: center;
     position: relative;
@@ -491,7 +491,7 @@
     }
 
     .page-hero.hero-404 {
-        padding: 100px 0 60px;
+        padding: calc(100px + var(--holiday-banner-height, 0px)) 0 60px;
         min-height: auto;
     }
 

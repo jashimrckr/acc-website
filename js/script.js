@@ -59,9 +59,110 @@ function trapFocus(event, container) {
     }
 }
 
+// Auto-hide after January 3, 2027 (starts hiding at 00:00:00 local time on January 4, 2027).
+const HOLIDAY_BANNER_END_MS = new Date(2027, 0, 4, 0, 0, 0, 0).getTime();
+
+function isHolidayBannerActive() {
+    return Date.now() < HOLIDAY_BANNER_END_MS;
+}
+
+/**
+ * Initializes the site-wide holiday office closure banner, syncing its live
+ * height to `--holiday-banner-height` and auto-removing it after Jan 3, 2027.
+ */
+function initHolidayNoticeBanner() {
+    const banner = document.getElementById('holidayNoticeBanner');
+    const rootStyle = document.documentElement.style;
+
+    if (!banner || !isHolidayBannerActive()) {
+        if (banner) banner.remove();
+        rootStyle.setProperty('--holiday-banner-height', '0px');
+        return;
+    }
+
+    const syncBannerHeight = () => {
+        if (!document.body.contains(banner)) {
+            rootStyle.setProperty('--holiday-banner-height', '0px');
+            return;
+        }
+        const height = Math.ceil(banner.getBoundingClientRect().height);
+        rootStyle.setProperty('--holiday-banner-height', `${height}px`);
+    };
+
+    syncBannerHeight();
+    let observer = null;
+    if (typeof ResizeObserver === 'function') {
+        observer = new ResizeObserver(syncBannerHeight);
+        observer.observe(banner);
+    } else {
+        window.addEventListener('resize', syncBannerHeight);
+    }
+
+    const remainingMs = HOLIDAY_BANNER_END_MS - Date.now();
+    if (remainingMs > 0 && remainingMs <= 86400000) {
+        window.setTimeout(() => {
+            if (observer) observer.disconnect();
+            window.removeEventListener('resize', syncBannerHeight);
+            banner.remove();
+            rootStyle.setProperty('--holiday-banner-height', '0px');
+        }, remainingMs);
+    }
+}
+
+const holidayBannerHTML = `
+        <div class="holiday-notice-banner" id="holidayNoticeBanner" role="region" aria-label="Holiday Office Closure Notice">
+            <div class="holiday-decor-layer" aria-hidden="true">
+                <svg class="holiday-flake holiday-flake-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+                </svg>
+                <svg class="holiday-flake holiday-flake-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+                </svg>
+                <svg class="holiday-flake holiday-flake-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+                </svg>
+                <svg class="holiday-flake holiday-flake-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+                </svg>
+                <span class="holiday-snow-dot holiday-snow-dot-1"></span>
+                <span class="holiday-snow-dot holiday-snow-dot-2"></span>
+                <span class="holiday-snow-dot holiday-snow-dot-3"></span>
+                <span class="holiday-snow-dot holiday-snow-dot-4"></span>
+                <span class="holiday-snow-dot holiday-snow-dot-5"></span>
+                <svg class="holiday-ny-star holiday-ny-star-1" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L14.1 8.9L21 11L14.1 13.1L12 20L9.9 13.1L3 11L9.9 8.9L12 2Z" />
+                </svg>
+                <svg class="holiday-ny-star holiday-ny-star-2" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L14.1 8.9L21 11L14.1 13.1L12 20L9.9 13.1L3 11L9.9 8.9L12 2Z" />
+                </svg>
+                <svg class="holiday-ny-star holiday-ny-star-3" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L14.1 8.9L21 11L14.1 13.1L12 20L9.9 13.1L3 11L9.9 8.9L12 2Z" />
+                </svg>
+                <svg class="holiday-ny-star holiday-ny-star-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L14.1 8.9L21 11L14.1 13.1L12 20L9.9 13.1L3 11L9.9 8.9L12 2Z" />
+                </svg>
+                <span class="holiday-firework holiday-firework-1"></span>
+                <span class="holiday-firework holiday-firework-2"></span>
+            </div>
+            <div class="holiday-notice-inner">
+                <div class="holiday-notice-content">
+                    <span class="holiday-notice-badge">
+                        <span class="holiday-notice-dot" aria-hidden="true"></span>
+                        Holiday Office Closure<span class="visually-hidden">:</span>
+                    </span>
+                    <p class="holiday-notice-text">
+                        <span class="holiday-notice-segment">Our offices will be closed from <strong>December 24 through January 1</strong> and will reopen on <strong>January 4, 2027</strong>.</span>
+                        <span class="holiday-notice-sep" aria-hidden="true">&bull;</span>
+                        <span class="holiday-notice-segment holiday-notice-greeting"><svg class="holiday-sparkle-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2Z" /></svg>Thank you, and we wish you a wonderful holiday season!</span>
+                    </p>
+                </div>
+            </div>
+        </div>`;
+
 // We store the header HTML in a template string so it works locally without a server (no CORS issues).
 const headerHTML = `
      <header class="site-header">
+        ${isHolidayBannerActive() ? holidayBannerHTML : ''}
         <div class="header-container">
             <a href="index.html" class="logo" aria-label="Appalachian Community Capital Home">
                 <img src="images/ACC-Logo-header.png" alt="Appalachian Community Capital">
@@ -366,6 +467,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (headerPlaceholder) {
         headerPlaceholder.innerHTML = headerHTML;
     }
+
+    initHolidayNoticeBanner();
 
     enhanceNewWindowLinks();
 

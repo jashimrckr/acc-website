@@ -8,6 +8,10 @@
     flex-direction: column;
 }
 
+.home-page .appalachia-bg-hero section {
+    padding-top: calc(120px + var(--holiday-banner-height, 0px));
+}
+
 .home-page .inner {
     flex: 1;
     display: flex;
@@ -320,6 +324,10 @@
         padding: 70px 0;
     }
 
+    .home-page .appalachia-bg-hero section {
+        padding-top: calc(80px + var(--holiday-banner-height, 0px));
+    }
+
     .home-page .inner .content {
         padding-right: 25%;
         transform: none;
@@ -449,8 +457,8 @@
         line-height: 1.55;
     }
 
-    .appalachia-bg-hero section {
-        padding: 60px 0 80px;
+    .home-page .appalachia-bg-hero section {
+        padding: calc(60px + var(--holiday-banner-height, 0px)) 0 80px;
     }
 
     .hero-actions {
