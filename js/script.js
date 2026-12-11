@@ -506,6 +506,15 @@ const headerHTML = `
 `;
 
 document.addEventListener('DOMContentLoaded', () => {
+    const hostname = window.location.hostname.replace(/^www\./, '');
+    if (hostname === 'appalachiancommunitycapitalcdfi.org') {
+        const accessWidgetScript = document.createElement('script');
+        accessWidgetScript.src = 'https://acsbapp.com/apps/app/dist/js/app.js';
+        accessWidgetScript.async = true;
+        accessWidgetScript.addEventListener('load', () => window.acsbJS.init(), { once: true });
+        document.head.appendChild(accessWidgetScript);
+    }
+
     // Inject the header HTML into the placeholder
     const headerPlaceholder = document.getElementById('header-placeholder');
     if (headerPlaceholder) {
